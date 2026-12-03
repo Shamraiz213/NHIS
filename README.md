@@ -1,27 +1,44 @@
-# NHIS — School Management Portal
+# NHIS School Management Portal
+Existing repository: https://github.com/Shamraiz213/NHIS
 
-A role-based school management system built with Next.js, TypeScript, Tailwind CSS and Supabase.
+## Project stack
+Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase Auth/Postgres/RLS, optional Groq FAQ endpoint.
 
-## Planned roles
-- Exactly two configured super-admin accounts
-- Teacher accounts requiring admin approval; admins can block access
-- Parents linked to a student through a verified invitation/approval process
-- Print operator restricted to the print queue
+## Implemented in this repository
+- Public NHIS landing page and Google OAuth login route.
+- Auth callback, protected dashboard route and sign-out endpoint.
+- New users default to pending teacher status; the two configured super-admin emails are activated by the Supabase auth trigger.
+- Role-based dashboard shell for super-admin, teacher, parent and printer roles.
+- Database schema for students/classes, fee records, bank accounts, challans with four copy labels, teacher assignments, historical student reports, attendance, leave, payroll, availability, complaints and print queue.
+- RLS policies that restrict parent data to linked children, payroll to admins, and printer access to print jobs.
+- Optional authenticated Groq FAQ API endpoint.
 
-## Planned modules
-Fees and unpaid-month tracking; four-copy A4 challans; teacher attendance and class reports; parent report history; salary, allowances and leave; complaints and teacher availability; restricted paper-print queue; optional Groq-powered FAQ assistant.
+## One-time setup required before login works
+1. Create a Supabase project and open SQL Editor.
+2. Run the complete `supabase/schema.sql` file.
+3. Set exactly two school-controlled admin email addresses:
+   `update public.school_settings set super_admin_email_1='admin1@example.com', super_admin_email_2='admin2@example.com' where id=true;`
+   Replace both placeholders with the two real admin Gmail addresses. Do this before their first Google sign-in.
+4. In Supabase Authentication > Providers, enable Google and configure the Google OAuth client. Add the Supabase callback URL shown by Supabase to the Google Cloud OAuth redirect URI list.
+5. In Supabase Authentication URL Configuration, set the Site URL to the Vercel domain and add `https://YOUR-DOMAIN/auth/callback` as an allowed redirect URL.
+6. In Vercel Project > Settings > Environment Variables, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   Optional: `GROQ_API_KEY` for the FAQ API. Keep all secret keys server-side; never commit them.
+7. Deploy the `main` branch in Vercel. After setting environment variables, redeploy.
+
+## Account workflow
+- The two configured email addresses become active super-admins at first login.
+- Other new Google accounts are created as pending teachers. Admin must change their profile role to `teacher` and status to `active`.
+- Admin can assign `parent` or `printer` roles in the profiles table. Parent-to-student linking is an admin-only operation through `students.parent_user_id`.
+- Use test accounts and synthetic data first. Review RLS policies before importing real student records.
+
+## Important scope notes
+This is a deployable authentication/database foundation and role dashboard, not yet a fully operational school ERP. The database schema is provided, but complete forms/workflows for challan PDF generation, bank reconciliation, parent verification, file upload/storage policies, payroll slips, teacher availability routing and full AI-human handoff still need implementation and school-specific configuration. The chat endpoint answers general FAQs only; it does not access private student records or dispatch complaints to teachers.
 
 ## Local development
-1. Install Node.js 20.9+.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and fill in Supabase values.
-4. Run `npm run dev`.
-
-## Security notes
-- Never commit `.env.local`, API keys, service-role keys, student records or real credentials.
-- Public repository contains source code only. Use hosting environment variables for secrets.
-- Authorization must be enforced on the server and with Supabase Row Level Security (RLS), not only by hiding UI controls.
-- Do not create the two super-admin accounts from public sign-up. Provision and verify them through a secure server-side setup process.
-
-## Current status
-Initial Next.js project scaffold and public landing page. Authentication, database schema, role policies, operational modules, automated tests and deployment are not yet complete.
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
