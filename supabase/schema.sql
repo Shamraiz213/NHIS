@@ -36,7 +36,8 @@ create policy "parent linked challans" on public.challans for select to authenti
 create policy "admin assignments" on public.teacher_assignments for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "teacher own assignments" on public.teacher_assignments for select to authenticated using(teacher_id=auth.uid());
 create policy "admin reports" on public.student_reports for all to authenticated using(public.is_admin()) with check(public.is_admin());
-create policy "teacher reports" on public.student_reports for all to authenticated using(teacher_id=auth.uid() and public.current_role()='teacher') with check(teacher_id=auth.uid() and public.current_role()='teacher');
+create policy "teacher read own reports" on public.student_reports for select to authenticated using(teacher_id=auth.uid() and public.current_role()='teacher');
+create policy "teacher add reports" on public.student_reports for insert to authenticated with check(teacher_id=auth.uid() and public.current_role()='teacher');
 create policy "parent reports" on public.student_reports for select to authenticated using(exists(select 1 from public.students s where s.id=student_id and s.parent_user_id=auth.uid()));
 create policy "admin attendance" on public.staff_attendance for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "own attendance" on public.staff_attendance for select to authenticated using(staff_id=auth.uid());
