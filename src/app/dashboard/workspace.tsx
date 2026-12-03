@@ -67,8 +67,8 @@ export default function Workspace({profile,userEmail}:{profile:{full_name:string
   useEffect(()=>{load()},[load]);
   useEffect(()=>{
     const db:any=sb;
-    Promise.all([db.from("students").select("id,full_name,admission_no").limit(500),db.from("classes").select("id,name,section").limit(200)])
-      .then(([s,c])=>setLookups({students:s.data??[],classes:c.data??[]}));
+    Promise.all([db.from("students").select("id,full_name,admission_no").limit(500),db.from("classes").select("id,name,section").limit(200),db.from("profiles").select("id,email,full_name").eq("role","parent").eq("status","active").limit(300)])
+      .then(([s,c,p])=>setLookups({students:s.data??[],classes:c.data??[],parents:p.data??[]}));
   },[sb]);
 
   const submit = async(e:React.FormEvent)=>{
