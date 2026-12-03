@@ -52,7 +52,8 @@ export default function Workspace({profile,userEmail}:{profile:{full_name:string
   const [saving,setSaving] = useState(false);
   const [notice,setNotice] = useState("");
   const [search,setSearch] = useState("");
-  const [form,setForm] = useState<Record<string,string|boolean>>({});\n  const [selectedFile,setSelectedFile] = useState<File|null>(null);
+  const [form,setForm] = useState<Record<string,string|boolean>>({});
+  const [selectedFile,setSelectedFile] = useState<File|null>(null);
   const current = available.find(m=>m.key===active);
 
   const load = useCallback(async()=>{
@@ -83,7 +84,9 @@ export default function Workspace({profile,userEmail}:{profile:{full_name:string
     setSaving(false);
   };
 
-  const downloadPrintFile = async(path:string)=>{const {data,error}=await sb.storage.from("school-documents").createSignedUrl(path,60);if(error){setNotice(error.message);return;}if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");};\n\n  const update = async(id:string,field:string,value:string)=>{
+  const downloadPrintFile = async(path:string)=>{const {data,error}=await sb.storage.from("school-documents").createSignedUrl(path,60);if(error){setNotice(error.message);return;}if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");};
+
+  const update = async(id:string,field:string,value:string)=>{
     const {error}=await (sb as any).from(current!.table).update({[field]:value}).eq("id",id);
     if(error)setNotice(error.message);else{setNotice("Record updated.");await load()}
   };
