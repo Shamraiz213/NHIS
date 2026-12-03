@@ -93,3 +93,19 @@ create policy "admin manage print files" on storage.objects
 for all to authenticated
 using (bucket_id='school-documents' and public.is_admin())
 with check (bucket_id='school-documents' and public.is_admin());
+
+
+-- Protect school configuration from public/teacher/parent access.
+alter table public.school_settings enable row level security;
+drop policy if exists "admin read school settings" on public.school_settings;
+create policy "admin read school settings" on public.school_settings
+for select to authenticated using (public.is_admin());
+drop policy if exists "admin update school settings" on public.school_settings;
+create policy "admin update school settings" on public.school_settings
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Teachers may see only the print jobs they submitted.
+drop policy if exists "teacher read own print jobs" on public.print_jobs;
+create policy "teacher read own print jobs" on public.print_jobs
+for select to authenticated
+using (teacher_id=auth.uid() and public.current_role()='teacher');
