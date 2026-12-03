@@ -8,7 +8,7 @@ Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase Auth/Postgres/RLS, opti
 - Public NHIS landing page and Google OAuth login route.
 - Auth callback, protected dashboard route and sign-out endpoint.
 - New users default to pending teacher status; the two configured super-admin emails are activated by the Supabase auth trigger.
-- Role-based dashboard shell for super-admin, teacher, parent and printer roles.
+- Interactive role-based workspaces with student/class/fee/staff/report/attendance/leave/payroll/bank/complaint/print-queue forms and record views.\n- Teacher print-document uploads to a private storage bucket and signed downloads in the printer workspace.\n- Admin parent-to-student linking and staff role/status controls.
 - Database schema for students/classes, fee records, bank accounts, challans with four copy labels, teacher assignments, historical student reports, attendance, leave, payroll, availability, complaints and print queue.
 - RLS policies that restrict parent data to linked children, payroll to admins, and printer access to print jobs.
 - Optional authenticated Groq FAQ API endpoint.
@@ -34,7 +34,7 @@ Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase Auth/Postgres/RLS, opti
 - Use test accounts and synthetic data first. Review RLS policies before importing real student records.
 
 ## Important scope notes
-This is a deployable authentication/database foundation and role dashboard, not yet a fully operational school ERP. The database schema is provided, but complete forms/workflows for challan PDF generation, bank reconciliation, parent verification, file upload/storage policies, payroll slips, teacher availability routing and full AI-human handoff still need implementation and school-specific configuration. The chat endpoint answers general FAQs only; it does not access private student records or dispatch complaints to teachers.
+This repository now contains working role-based data workspaces for the listed records, but it is not yet a fully operational school ERP. Challan PDF generation and bank reconciliation, payroll slip printing, teacher availability routing, automated teacher-parent routing, and full AI-human handoff still require further implementation and school-specific configuration. Real operation also requires the SQL scripts and OAuth/environment setup above. The chat endpoint answers general FAQs only; it does not access private student records or dispatch complaints to teachers.
 
 ## Local development
 ```bash
