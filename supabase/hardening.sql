@@ -57,3 +57,39 @@ with check (
 
 -- Parent links must be assigned by a school administrator after identity verification.
 -- The parent_user_id column is already protected by the admin-only students update policy.
+
+
+-- Private bucket for teacher documents routed to the print desk.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('school-documents','school-documents',false,20971520,
+  array['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+on conflict(id) do update set public=false, file_size_limit=20971520;
+
+drop policy if exists "teacher upload own print files" on storage.objects;
+create policy "teacher upload own print files" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id='school-documents'
+  and (storage.foldername(name))[1]=auth.uid()::text
+  and public.current_role()='teacher'
+);
+
+drop policy if exists "teacher read own print files" on storage.objects;
+create policy "teacher read own print files" on storage.objects
+for select to authenticated
+using (
+  bucket_id='school-documents'
+  and (storage.foldername(name))[1]=auth.uid()::text
+  and public.current_role()='teacher'
+);
+
+drop policy if exists "printer read print files" on storage.objects;
+create policy "printer read print files" on storage.objects
+for select to authenticated
+using (bucket_id='school-documents' and public.current_role()='printer');
+
+drop policy if exists "admin manage print files" on storage.objects;
+create policy "admin manage print files" on storage.objects
+for all to authenticated
+using (bucket_id='school-documents' and public.is_admin())
+with check (bucket_id='school-documents' and public.is_admin());
