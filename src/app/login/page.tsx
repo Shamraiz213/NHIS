@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,7 +11,7 @@ const roles = [
   { id: "printer", title: "Printer", detail: "View and process the print queue", icon: "▣" },
 ] as const;
 
-export default function Login() {
+function LoginContent() {
   const [role, setRole] = useState<(typeof roles)[number]["id"] | "">("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +40,6 @@ export default function Login() {
         <div className="mt-7 grid h-12 w-12 place-items-center rounded-xl bg-emerald-800 text-xl font-black text-white">N</div>
         <h1 className="mt-5 text-3xl font-bold tracking-tight">Welcome to NHIS</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">First select your portal. Then continue with your school-approved Google account.</p>
-
         <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {roles.map((item) => (
             <button key={item.id} type="button" onClick={() => { setRole(item.id); setError(""); }}
@@ -52,7 +51,6 @@ export default function Login() {
             </button>
           ))}
         </div>
-
         <button type="button" onClick={signIn} disabled={!role || busy}
           className="mt-6 w-full rounded-xl bg-emerald-800 px-4 py-3.5 font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-40">
           {busy ? "Connecting to Google…" : `Continue as ${roles.find((item) => item.id === role)?.title ?? "selected role"} with Google`}
@@ -61,5 +59,13 @@ export default function Login() {
         <p className="mt-4 text-center text-xs leading-5 text-slate-500">Your selected portal does not grant permissions. NHIS checks your approved role after sign-in. New staff accounts require administrator approval.</p>
       </section>
     </main>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<main className="grid min-h-screen place-items-center text-sm text-slate-600">Loading sign-in…</main>}>
+      <LoginContent />
+    </Suspense>
   );
 }
